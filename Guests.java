@@ -1,3 +1,4 @@
+// Guest
 public class Guests {
     private int guestId;
     private String name;
