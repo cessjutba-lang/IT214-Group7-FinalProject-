@@ -1,7 +1,7 @@
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-public class Reservations {
+public class Reservation {
     private String reservationId;
     private String guestId;
     private String guestName;
@@ -10,7 +10,7 @@ public class Reservations {
     private LocalDate checkOutDate;
     private String status;
 
-    public Reservations(String reservationId, String guestId, String guestName, String roomNumber, LocalDate checkInDate, LocalDate checkOutDate) {
+    public Reservation(String reservationId, String guestId, String guestName, String roomNumber, LocalDate checkInDate, LocalDate checkOutDate) {
         this.reservationId = reservationId;
         this.guestId = guestId;
         this.guestName = guestName;
@@ -89,7 +89,7 @@ public class Reservations {
     }
 
     public static void main(String[] args) {
-        Reservations r1 = new Reservations("R001", "G001", "Rezali", "101", LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 17));
+        Reservation r1 = new Reservation("R001", "G001", "Rezali", "101", LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 17));
         System.out.println(r1);
         r1.checkIn();
         System.out.println(r1);
