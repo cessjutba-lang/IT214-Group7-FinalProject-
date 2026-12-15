@@ -17,81 +17,38 @@ public class Reservation {
         this.roomNumber = roomNumber;
         this.checkInDate = checkInDate;
         this.checkOutDate = checkOutDate;
-        this.status = "CONFIRMED";
+        this.status = "BOOKED";
     }
 
-    public String getReservationId() {
-        return reservationId;
-    }
+    public String getReservationId() { return reservationId; }
+    public String getGuestId() { return guestId; }
+    public String getGuestName() { return guestName; }
+    public String getRoomNumber() { return roomNumber; }
+    public LocalDate getCheckInDate() { return checkInDate; }
+    public LocalDate getCheckOutDate() { return checkOutDate; }
+    public String getStatus() { return status; }
 
-    public String getGuestId() {
-        return guestId;
-    }
-
-    public String getGuestName() {
-        return guestName;
-    }
-
-    public String getRoomNumber() {
-        return roomNumber;
-    }
-
-    public LocalDate getCheckInDate() {
-        return checkInDate;
-    }
-
-    public LocalDate getCheckOutDate() {
-        return checkOutDate;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public void setCheckInDate(LocalDate checkInDate) {
-        this.checkInDate = checkInDate;
-    }
-
-    public void setCheckOutDate(LocalDate checkOutDate) {
-        this.checkOutDate = checkOutDate;
-    }
+    public void setGuestName(String guestName) { this.guestName = guestName; }
+    public void setRoomNumber(String roomNumber) { this.roomNumber = roomNumber; }
+    public void setCheckInDate(LocalDate checkInDate) { this.checkInDate = checkInDate; }
+    public void setCheckOutDate(LocalDate checkOutDate) { this.checkOutDate = checkOutDate; }
+    public void setStatus(String status) { this.status = status; }
 
     public long getTotalNights() {
         return ChronoUnit.DAYS.between(checkInDate, checkOutDate);
     }
 
-    public boolean isOverlapping(LocalDate newCheckIn, LocalDate newCheckOut) {
-        return newCheckIn.isBefore(checkOutDate) && newCheckOut.isAfter(checkInDate);
+    public boolean isOverlapping(LocalDate in, LocalDate out) {
+        return in.isBefore(checkOutDate) && out.isAfter(checkInDate);
     }
 
-    public void cancelReservation() {
-        this.status = "CANCELLED";
-        System.out.println("Reservation " + reservationId + " cancelled.");
-    }
-
-    public void checkIn() {
-        this.status = "CHECKED-IN";
-        System.out.println("Guest " + guestName + " checked in to Room " + roomNumber);
-    }
-
-    public void checkOut() {
-        this.status = "CHECKED-OUT";
-        System.out.println("Guest " + guestName + " checked out from Room " + roomNumber);
-    }
+    public void checkIn() { this.status = "CHECKED-IN"; }
+    public void checkOut() { this.status = "CHECKED-OUT"; }
+    public void cancelReservation() { this.status = "CANCELLED"; }
 
     @Override
     public String toString() {
-        return "Reservation ID: " + reservationId + " | Guest: " + guestName + " | Room: " + roomNumber + " | Check-in: " + checkInDate + " | Check-out: " + checkOutDate + " | Nights: " + getTotalNights() + " | Status: " + status;
-    }
-
-    public static void main(String[] args) {
-        Reservation r1 = new Reservation("R001", "G001", "Rezali", "101", LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 17));
-        System.out.println(r1);
-        r1.checkIn();
-        System.out.println(r1);
+        return "ID: " + reservationId + " | Guest: " + guestName + " | Room: " + roomNumber +
+               " | In: " + checkInDate + " | Out: " + checkOutDate + " | Nights: " + getTotalNights() + " | Status: " + status;
     }
 }
