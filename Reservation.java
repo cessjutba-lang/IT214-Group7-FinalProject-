@@ -2,15 +2,22 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 public class Reservation {
-    private String reservationId;
-    private String guestId;
+    private final String reservationId;
+    private final String guestId;
     private String guestName;
     private String roomNumber;
     private LocalDate checkInDate;
     private LocalDate checkOutDate;
     private String status;
 
-    public Reservation(String reservationId, String guestId, String guestName, String roomNumber, LocalDate checkInDate, LocalDate checkOutDate) {
+    public Reservation(
+        String reservationId,
+        String guestId,
+        String guestName,
+        String roomNumber,
+        LocalDate checkInDate,
+        LocalDate checkOutDate
+    ) {
         this.reservationId = reservationId;
         this.guestId = guestId;
         this.guestName = guestName;
@@ -48,7 +55,8 @@ public class Reservation {
 
     @Override
     public String toString() {
-        return "ID: " + reservationId + " | Guest: " + guestName + " | Room: " + roomNumber +
-               " | In: " + checkInDate + " | Out: " + checkOutDate + " | Nights: " + getTotalNights() + " | Status: " + status;
+        return "ID: " + reservationId + " | Guest: " + guestName + " | Room: " + roomNumber
+                + " | In: " + checkInDate + " | Out: " + checkOutDate
+                + " | Nights: " + getTotalNights() + " | Status: " + status;
     }
 }

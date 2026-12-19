@@ -1,4 +1,5 @@
 public class Room {
+
     private String roomNumber;
     private String category;
     private double price;
@@ -44,12 +45,9 @@ public class Room {
     }
 
     public String getRecordDetails() {
-        return String.format(
-            "Room %s [%s | PHP %.2f | %s]",
-            roomNumber,
-            category,
-            price,
-            status
-        );
+        return "Room: " + roomNumber +
+               " | Category: " + category +
+               " | Price: " + price +
+               " | Status: " + status;
     }
 }

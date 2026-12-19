@@ -1,215 +1,217 @@
+import java.awt.*;
+import java.sql.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.util.ArrayList;
 
 public class GuestGUI extends JFrame {
-    private JTextField txtGuestId, txtName, txtContact, txtEmail, txtAddress;
-    private JTable table;
-    private DefaultTableModel model;
-    private ArrayList<Guest> guestList = new ArrayList<>();
-    private int counter = 1;
+
+    private final JTextField txtGuestID, txtName, txtContact, txtEmail, txtAddress;
+    private final JTable table;
+    private final DefaultTableModel model;
 
     public GuestGUI() {
-        setTitle("Guest Management - Hotel System");
-        setSize(900, 650);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setTitle("Guest Management");
+        setSize(900, 600);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        // ===== HEADER =====
-        JPanel headerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        headerPanel.setBackground(new Color(25, 25, 112));
-        headerPanel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
-        JLabel lblTitle = new JLabel("GUEST INFORMATION");
-        lblTitle.setFont(new Font("Arial", Font.BOLD, 28));
-        lblTitle.setForeground(Color.WHITE);
-        headerPanel.add(lblTitle);
-        add(headerPanel, BorderLayout.NORTH);
+        JPanel form = new JPanel(new GridLayout(5, 2, 10, 10));
 
-        // ===== TOP PANEL - FORM + BUTTONS =====
-        JPanel topPanel = new JPanel(new BorderLayout());
-        topPanel.setBackground(new Color(240, 240, 240));
-        topPanel.setBorder(BorderFactory.createEmptyBorder(20, 30, 10, 30));
-
-        JPanel formPanel = new JPanel(new GridLayout(3, 4, 15, 15));
-        formPanel.setBackground(new Color(240, 240, 240));
-
-        txtGuestId = new JTextField("G001");
-        txtGuestId.setEditable(false);
+        txtGuestID = new JTextField();
         txtName = new JTextField();
         txtContact = new JTextField();
         txtEmail = new JTextField();
         txtAddress = new JTextField();
 
-        Font labelFont = new Font("Arial", Font.BOLD, 14);
-        JLabel l1 = new JLabel("Guest ID:"); l1.setFont(labelFont);
-        JLabel l2 = new JLabel("Name:"); l2.setFont(labelFont);
-        JLabel l3 = new JLabel("Contact:"); l3.setFont(labelFont);
-        JLabel l4 = new JLabel("Email:"); l4.setFont(labelFont);
-        JLabel l5 = new JLabel("Address:"); l5.setFont(labelFont);
+        form.add(new JLabel("Guest ID:"));
+        form.add(txtGuestID);
+        form.add(new JLabel("Name:"));
+        form.add(txtName);
+        form.add(new JLabel("Contact:"));
+        form.add(txtContact);
+        form.add(new JLabel("Email:"));
+        form.add(txtEmail);
+        form.add(new JLabel("Address:"));
+        form.add(txtAddress);
 
-        formPanel.add(l1); formPanel.add(txtGuestId);
-        formPanel.add(l2); formPanel.add(txtName);
-        formPanel.add(l3); formPanel.add(txtContact);
-        formPanel.add(l4); formPanel.add(txtEmail);
-        formPanel.add(l5); formPanel.add(txtAddress);
-        formPanel.add(new JLabel("")); formPanel.add(new JLabel(""));
+        JButton add = new JButton("Add");
+        JButton update = new JButton("Update");
+        JButton delete = new JButton("Delete");
+        JButton clear = new JButton("Clear");
 
-        // ===== BUTTONS =====
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 15));
-        btnPanel.setBackground(new Color(240, 240, 240));
+        JPanel buttons = new JPanel();
+        buttons.add(add);
+        buttons.add(update);
+        buttons.add(delete);
+        buttons.add(clear);
 
-        JButton btnAdd = new JButton("Add Guest");
-        JButton btnUpdate = new JButton("Update");
-        JButton btnDelete = new JButton("Delete");
-        JButton btnClear = new JButton("Clear");
+        model = new DefaultTableModel(
+            new String[]{"Guest ID", "Name", "Contact", "Email", "Address"}, 0
+        );
 
-        btnAdd.setBackground(new Color(34, 139, 34));
-        btnAdd.setForeground(Color.WHITE);
-        btnAdd.setFont(new Font("Arial", Font.BOLD, 14));
-        btnAdd.setPreferredSize(new Dimension(140, 40));
-
-        btnUpdate.setBackground(new Color(30, 144, 255));
-        btnUpdate.setForeground(Color.WHITE);
-        btnUpdate.setFont(new Font("Arial", Font.BOLD, 14));
-        btnUpdate.setPreferredSize(new Dimension(140, 40));
-
-        btnDelete.setBackground(Color.RED);
-        btnDelete.setForeground(Color.WHITE);
-        btnDelete.setFont(new Font("Arial", Font.BOLD, 14));
-        btnDelete.setPreferredSize(new Dimension(140, 40));
-
-        btnClear.setBackground(Color.GRAY);
-        btnClear.setForeground(Color.WHITE);
-        btnClear.setFont(new Font("Arial", Font.BOLD, 14));
-        btnClear.setPreferredSize(new Dimension(140, 40));
-
-        btnPanel.add(btnAdd);
-        btnPanel.add(btnUpdate);
-        btnPanel.add(btnDelete);
-        btnPanel.add(btnClear);
-
-        topPanel.add(formPanel, BorderLayout.NORTH);
-        topPanel.add(btnPanel, BorderLayout.SOUTH);
-        add(topPanel, BorderLayout.NORTH);
-
-        // ===== TABLE =====
-        String[] columns = {"ID", "Name", "Contact", "Email", "Address"};
-        model = new DefaultTableModel(columns, 0);
         table = new JTable(model);
-        JScrollPane scroll = new JScrollPane(table);
-        scroll.setBorder(BorderFactory.createTitledBorder("Guest Information Display"));
-        add(scroll, BorderLayout.CENTER);
 
-        // ===== ADD - MO-HIMO UG BAG-O NGA ID =====
-        btnAdd.addActionListener(e -> {
-            if (txtName.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Please enter Name!");
-                return;
-            }
-            String id = "G" + String.format("%03d", counter++);
-            Guest g = new Guest(id, txtName.getText().trim(), txtContact.getText().trim(), txtEmail.getText().trim(), txtAddress.getText().trim());
-            guestList.add(g);
-            refreshTable();
-            JOptionPane.showMessageDialog(this, "Guest Added! ID: " + id);
-            clearFields();
-        });
+        add(form, BorderLayout.NORTH);
+        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(buttons, BorderLayout.SOUTH);
 
-        // ===== UPDATE - DILI MO-HIMO UG BAG-O NGA ID! MAGPABILIN ANG DAAN! =====
-        btnUpdate.addActionListener(e -> {
-            int row = table.getSelectedRow();
-            if (row == -1) {
-                JOptionPane.showMessageDialog(this, "Pilia sa usa ka guest sa table!");
-                return;
-            }
-            // KUHAON ANG DAAN NGA ID
-            String oldId = guestList.get(row).getGuestId();
-
-            Guest g = guestList.get(row);
-            g.setName(txtName.getText().trim());
-            g.setContact(txtContact.getText().trim());
-            g.setEmail(txtEmail.getText().trim());
-            g.setAddress(txtAddress.getText().trim());
-            refreshTable();
-            // IBALIK ANG DAAN NGA ID SA TEXTFIELD
-            txtGuestId.setText(oldId);
-            JOptionPane.showMessageDialog(this, "Guest Updated! ID nagpabilin: " + oldId);
-        });
-
-        // ===== DELETE =====
-        btnDelete.addActionListener(e -> {
-            int row = table.getSelectedRow();
-            if (row == -1) {
-                JOptionPane.showMessageDialog(this, "Pilia sa usa ka guest sa table!");
-                return;
-            }
-            int confirm = JOptionPane.showConfirmDialog(this, "Sure ka i-delete?", "Delete", JOptionPane.YES_NO_OPTION);
-            if (confirm == JOptionPane.YES_OPTION) {
-                guestList.remove(row);
-                refreshTable();
-                JOptionPane.showMessageDialog(this, "Guest Deleted!");
-                clearFields();
-            }
-        });
-
-        btnClear.addActionListener(e -> clearFields());
+        add.addActionListener(e -> addGuest());
+        update.addActionListener(e -> updateGuest());
+        delete.addActionListener(e -> deleteGuest());
+        clear.addActionListener(e -> clearFields());
 
         table.getSelectionModel().addListSelectionListener(e -> {
-            int row = table.getSelectedRow();
-            if (row != -1) {
-                Guest g = guestList.get(row);
-                txtGuestId.setText(g.getGuestId());
-                txtName.setText(g.getName());
-                txtContact.setText(g.getContact());
-                txtEmail.setText(g.getEmail());
-                txtAddress.setText(g.getAddress());
-            }
+            if (!e.getValueIsAdjusting()) loadSelectedGuest();
         });
+
+        loadGuests();
+    }
+
+    private void loadGuests() {
+        model.setRowCount(0);
+
+        try (Connection con = TestConnection.getConnection();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery("SELECT * FROM guests")) {
+
+            while (rs.next()) {
+                model.addRow(new Object[]{
+                    rs.getInt("guest_id"),
+                    rs.getString("name"),
+                    rs.getString("contact"),
+                    rs.getString("email"),
+                    rs.getString("address")
+                });
+            }
+
+        } catch (SQLException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    private void addGuest() {
+        try {
+            int id = Integer.parseInt(txtGuestID.getText().trim());
+            String name = txtName.getText().trim();
+
+            if (name.isEmpty()) {
+                showError("Enter guest name.");
+                return;
+            }
+
+            String sql = "INSERT INTO guests (guest_id, name, contact, email, address) VALUES (?, ?, ?, ?, ?)";
+
+            try (Connection con = TestConnection.getConnection();
+                 PreparedStatement ps = con.prepareStatement(sql)) {
+
+                ps.setInt(1, id);
+                ps.setString(2, name);
+                ps.setString(3, txtContact.getText().trim());
+                ps.setString(4, txtEmail.getText().trim());
+                ps.setString(5, txtAddress.getText().trim());
+
+                ps.executeUpdate();
+            }
+
+            loadGuests();
+            clearFields();
+            JOptionPane.showMessageDialog(this, "Guest added successfully.");
+
+        } catch (NumberFormatException e) {
+            showError("Guest ID must be a number.");
+        } catch (SQLException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    private void updateGuest() {
+        try {
+            int id = Integer.parseInt(txtGuestID.getText().trim());
+
+            String sql = "UPDATE guests SET name=?, contact=?, email=?, address=? WHERE guest_id=?";
+
+            try (Connection con = TestConnection.getConnection();
+                 PreparedStatement ps = con.prepareStatement(sql)) {
+
+                ps.setString(1, txtName.getText().trim());
+                ps.setString(2, txtContact.getText().trim());
+                ps.setString(3, txtEmail.getText().trim());
+                ps.setString(4, txtAddress.getText().trim());
+                ps.setInt(5, id);
+
+                if (ps.executeUpdate() == 0) {
+                    showError("Guest not found.");
+                    return;
+                }
+            }
+
+            loadGuests();
+            clearFields();
+            JOptionPane.showMessageDialog(this, "Guest updated successfully.");
+
+        } catch (NumberFormatException e) {
+            showError("Select a valid guest.");
+        } catch (SQLException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    private void deleteGuest() {
+        try {
+            int id = Integer.parseInt(txtGuestID.getText().trim());
+
+            int confirm = JOptionPane.showConfirmDialog(
+                this, "Delete this guest?", "Confirm", JOptionPane.YES_NO_OPTION
+            );
+
+            if (confirm != JOptionPane.YES_OPTION) return;
+
+            try (Connection con = TestConnection.getConnection();
+                 PreparedStatement ps = con.prepareStatement(
+                     "DELETE FROM guests WHERE guest_id=?"
+                 )) {
+
+                ps.setInt(1, id);
+                ps.executeUpdate();
+            }
+
+            loadGuests();
+            clearFields();
+            JOptionPane.showMessageDialog(this, "Guest deleted successfully.");
+
+        } catch (NumberFormatException e) {
+            showError("Select a guest first.");
+        } catch (SQLException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    private void loadSelectedGuest() {
+        int row = table.getSelectedRow();
+
+        if (row >= 0) {
+            txtGuestID.setText(model.getValueAt(row, 0).toString());
+            txtName.setText(model.getValueAt(row, 1).toString());
+            txtContact.setText(model.getValueAt(row, 2).toString());
+            txtEmail.setText(model.getValueAt(row, 3).toString());
+            txtAddress.setText(model.getValueAt(row, 4).toString());
+        }
     }
 
     private void clearFields() {
-        txtGuestId.setText("G" + String.format("%03d", counter));
+        txtGuestID.setText("");
         txtName.setText("");
         txtContact.setText("");
         txtEmail.setText("");
         txtAddress.setText("");
+        table.clearSelection();
     }
 
-    private void refreshTable() {
-        model.setRowCount(0);
-        for (Guest g : guestList) {
-            model.addRow(new Object[]{g.getGuestId(), g.getName(), g.getContact(), g.getEmail(), g.getAddress()});
-        }
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new GuestGUI().setVisible(true));
     }
-}
-
-class Guest {
-    private String guestId;
-    private String name;
-    private String contact;
-    private String email;
-    private String address;
-
-    public Guest(String guestId, String name, String contact, String email, String address) {
-        this.guestId = guestId;
-        this.name = name;
-        this.contact = contact;
-        this.email = email;
-        this.address = address;
-    }
-
-    public String getGuestId() { return guestId; }
-    public String getName() { return name; }
-    public String getContact() { return contact; }
-    public String getEmail() { return email; }
-    public String getAddress() { return address; }
-    public void setName(String name) { this.name = name; }
-    public void setContact(String contact) { this.contact = contact; }
-    public void setEmail(String email) { this.email = email; }
-    public void setAddress(String address) { this.address = address; }
 }

@@ -1,8 +1,8 @@
 public class BillingRecords {
-    private String billingId;
-    private String reservationId;
-    private String guestName;
-    private String roomNumber;
+    private final String billingId;
+    private final String reservationId;
+    private final String guestName;
+    private final String roomNumber;
     private int totalNights;
     private double roomRate;
     private String paymentMethod;
@@ -41,17 +41,28 @@ public class BillingRecords {
     }
 
     public String getReceipt() {
-        return "===== HOTEL RECEIPT =====\n" +
-               "Billing ID: " + billingId + "\n" +
-               "Reservation ID: " + reservationId + "\n" +
-               "Guest: " + guestName + "\n" +
-               "Room: " + roomNumber + "\n" +
-               "Nights: " + totalNights + "\n" +
-               "Rate: " + roomRate + "\n" +
-               "Total: " + getTotalAmount() + "\n" +
-               "Payment: " + paymentMethod + "\n" +
-               "Status: " + paymentStatus + "\n" +
-               "========================";
+        return """
+               ===== HOTEL RECEIPT =====
+               Billing ID: %s
+               Reservation ID: %s
+               Guest: %s
+               Room: %s
+               Nights: %d
+               Rate: %.2f
+               Total: %.2f
+               Payment: %s
+               Status: %s
+               ========================""".formatted(
+                billingId,
+                reservationId,
+                guestName,
+                roomNumber,
+                totalNights,
+                roomRate,
+                getTotalAmount(),
+                paymentMethod,
+                paymentStatus
+        );
     }
 
     @Override

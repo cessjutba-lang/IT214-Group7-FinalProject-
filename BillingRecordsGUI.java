@@ -1,228 +1,252 @@
+import java.awt.*;
+import java.sql.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.util.ArrayList;
 
 public class BillingRecordsGUI extends JFrame {
-    private JTextField txtReservationId, txtGuestName, txtRoom, txtNights, txtRate;
-    private JComboBox<String> cmbPayment;
-    private JTable table;
-    private DefaultTableModel model;
-    private ArrayList<BillingRecords> billingList = new ArrayList<>();
-    private int counter = 1;
+
+    private final JTextField txtBillingID, txtReservationID, txtGuestName;
+    private final JTextField txtRoom, txtNights, txtRate;
+    private final JComboBox<String> cmbPayment;
+    private final JTable table;
+    private final DefaultTableModel model;
 
     public BillingRecordsGUI() {
-        setTitle("Billing - Hotel System");
-        setSize(900, 600);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setTitle("Billing Records Management");
+        setSize(1100, 650);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        // ===== HEADER DESIGN =====
-        JPanel headerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        headerPanel.setBackground(new Color(25, 25, 112));
-        headerPanel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
-        JLabel lblTitle = new JLabel("💰 BILLING INFORMATION");
-        lblTitle.setFont(new Font("Arial", Font.BOLD, 28));
-        lblTitle.setForeground(Color.WHITE);
-        headerPanel.add(lblTitle);
-        add(headerPanel, BorderLayout.NORTH);
+        JPanel form = new JPanel(new GridLayout(7, 2, 10, 10));
 
-        // ===== MAIN PANEL =====
-        JPanel mainPanel = new JPanel(new BorderLayout());
-        mainPanel.setBackground(new Color(240, 240, 240));
-
-        // ===== FORM DESIGN =====
-        JPanel formPanel = new JPanel(new GridLayout(6, 2, 10, 10));
-        formPanel.setBackground(new Color(240, 240, 240));
-        formPanel.setBorder(BorderFactory.createEmptyBorder(20, 30, 10, 30));
-
-        txtReservationId = new JTextField();
+        txtBillingID = new JTextField();
+        txtReservationID = new JTextField();
         txtGuestName = new JTextField();
         txtRoom = new JTextField();
         txtNights = new JTextField();
         txtRate = new JTextField();
-        cmbPayment = new JComboBox<>(new String[]{"CASH", "CARD", "GCASH"});
+        cmbPayment = new JComboBox<>(new String[]{
+            "Cash", "Credit Card", "Debit Card", "GCash"
+        });
 
-        Font labelFont = new Font("Arial", Font.BOLD, 14);
-        Font fieldFont = new Font("Arial", Font.PLAIN, 14);
+        form.add(new JLabel("Billing ID:"));
+        form.add(txtBillingID);
+        form.add(new JLabel("Reservation ID:"));
+        form.add(txtReservationID);
+        form.add(new JLabel("Guest Name:"));
+        form.add(txtGuestName);
+        form.add(new JLabel("Room Number:"));
+        form.add(txtRoom);
+        form.add(new JLabel("Total Nights:"));
+        form.add(txtNights);
+        form.add(new JLabel("Room Rate:"));
+        form.add(txtRate);
+        form.add(new JLabel("Payment Method:"));
+        form.add(cmbPayment);
 
-        JLabel l1 = new JLabel("Reservation ID:"); l1.setFont(labelFont);
-        JLabel l2 = new JLabel("Guest Name:"); l2.setFont(labelFont);
-        JLabel l3 = new JLabel("Room Number:"); l3.setFont(labelFont);
-        JLabel l4 = new JLabel("Total Nights:"); l4.setFont(labelFont);
-        JLabel l5 = new JLabel("Room Rate:"); l5.setFont(labelFont);
-        JLabel l6 = new JLabel("Payment Method:"); l6.setFont(labelFont);
+        JButton add = new JButton("Add Billing");
+        JButton paid = new JButton("Mark as Paid");
+        JButton receipt = new JButton("Print Receipt");
+        JButton clear = new JButton("Clear");
 
-        txtReservationId.setFont(fieldFont); txtGuestName.setFont(fieldFont);
-        txtRoom.setFont(fieldFont); txtNights.setFont(fieldFont); txtRate.setFont(fieldFont);
-        cmbPayment.setFont(fieldFont);
+        JPanel buttons = new JPanel();
+        buttons.add(add);
+        buttons.add(paid);
+        buttons.add(receipt);
+        buttons.add(clear);
 
-        formPanel.add(l1); formPanel.add(txtReservationId);
-        formPanel.add(l2); formPanel.add(txtGuestName);
-        formPanel.add(l3); formPanel.add(txtRoom);
-        formPanel.add(l4); formPanel.add(txtNights);
-        formPanel.add(l5); formPanel.add(txtRate);
-        formPanel.add(l6); formPanel.add(cmbPayment);
+        model = new DefaultTableModel(
+            new String[]{
+                "Billing ID", "Reservation ID", "Guest Name",
+                "Room", "Nights", "Rate", "Total",
+                "Payment Method", "Status"
+            }, 0
+        );
 
-        // ===== BUTTONS DESIGN =====
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 15));
-        btnPanel.setBackground(new Color(240, 240, 240));
-        btnPanel.setBorder(BorderFactory.createEmptyBorder(5, 0, 15, 0));
-
-        JButton btnAdd = new JButton("Add Billing");
-        JButton btnPaid = new JButton("Mark as Paid");
-        JButton btnReceipt = new JButton("Print Receipt");
-        JButton btnClear = new JButton("Clear");
-
-        btnAdd.setBackground(new Color(34, 139, 34)); btnAdd.setForeground(Color.WHITE);
-        btnAdd.setFont(new Font("Arial", Font.BOLD, 14)); btnAdd.setPreferredSize(new Dimension(150, 40));
-
-        btnPaid.setBackground(new Color(30, 144, 255)); btnPaid.setForeground(Color.WHITE);
-        btnPaid.setFont(new Font("Arial", Font.BOLD, 14)); btnPaid.setPreferredSize(new Dimension(150, 40));
-
-        btnReceipt.setBackground(new Color(255, 165, 0)); btnReceipt.setForeground(Color.WHITE);
-        btnReceipt.setFont(new Font("Arial", Font.BOLD, 14)); btnReceipt.setPreferredSize(new Dimension(150, 40));
-
-        btnClear.setBackground(Color.GRAY); btnClear.setForeground(Color.WHITE);
-        btnClear.setFont(new Font("Arial", Font.BOLD, 14)); btnClear.setPreferredSize(new Dimension(130, 40));
-
-        btnPanel.add(btnAdd); btnPanel.add(btnPaid); btnPanel.add(btnReceipt); btnPanel.add(btnClear);
-
-        JPanel top = new JPanel(new BorderLayout());
-        top.setBackground(new Color(240, 240, 240));
-        top.add(formPanel, BorderLayout.CENTER);
-        top.add(btnPanel, BorderLayout.SOUTH);
-        mainPanel.add(top, BorderLayout.NORTH);
-
-        // ===== TABLE DESIGN =====
-        String[] columns = {"ID", "Reservation", "Guest", "Room", "Nights", "Rate", "Total", "Payment", "Status"};
-        model = new DefaultTableModel(columns, 0);
         table = new JTable(model);
-        table.setFont(new Font("Arial", Font.PLAIN, 13));
-        table.setRowHeight(28);
-        table.getTableHeader().setFont(new Font("Arial", Font.BOLD, 13));
-        table.getTableHeader().setBackground(new Color(25, 25, 112));
-        table.getTableHeader().setForeground(Color.WHITE);
-        JScrollPane scroll = new JScrollPane(table);
-        scroll.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(25, 25, 112), 2), "Billing Records Display"));
-        mainPanel.add(scroll, BorderLayout.CENTER);
 
-        add(mainPanel, BorderLayout.CENTER);
+        add(form, BorderLayout.NORTH);
+        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(buttons, BorderLayout.SOUTH);
 
-        // ===== ADD - FIXED! =====
-        btnAdd.addActionListener(e -> {
-            try {
-                if (txtGuestName.getText().trim().isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Please enter Guest Name!");
-                    return;
-                }
-                int nights = Integer.parseInt(txtNights.getText().trim());
-                double rate = Double.parseDouble(txtRate.getText().trim());
-                if (nights <= 0 || rate <= 0) {
-                    JOptionPane.showMessageDialog(this, "Nights and Rate dapat mas dako sa 0!");
-                    return;
-                }
-                String id = "B" + String.format("%03d", counter++);
-                BillingRecords b = new BillingRecords(id, txtReservationId.getText().trim(), txtGuestName.getText().trim(), txtRoom.getText().trim(), nights, rate, (String) cmbPayment.getSelectedItem());
-                billingList.add(b);
-                refreshTable();
-                JOptionPane.showMessageDialog(this, "Billing Added Successfully! ID: " + id);
-                txtReservationId.setText(""); txtGuestName.setText(""); txtRoom.setText(""); txtNights.setText(""); txtRate.setText("");
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Nights and Rate must be numbers!");
-            }
-        });
-
-        btnPaid.addActionListener(e -> {
-            int row = table.getSelectedRow();
-            if (row == -1) { JOptionPane.showMessageDialog(this, "Pilia sa usa ka billing sa table!"); return; }
-            BillingRecords b = billingList.get(row);
-            b.markAsPaid();
-            refreshTable();
-            JOptionPane.showMessageDialog(this, "Marked as PAID!");
-        });
-
-        btnReceipt.addActionListener(e -> {
-            int row = table.getSelectedRow();
-            if (row == -1) { JOptionPane.showMessageDialog(this, "Pilia sa usa ka billing sa table!"); return; }
-            BillingRecords b = billingList.get(row);
-            JOptionPane.showMessageDialog(this, b.getReceipt(), "Receipt", JOptionPane.INFORMATION_MESSAGE);
-        });
-
-        btnClear.addActionListener(e -> {
-            txtReservationId.setText(""); txtGuestName.setText(""); txtRoom.setText(""); txtNights.setText(""); txtRate.setText("");
-            table.clearSelection();
-        });
+        add.addActionListener(e -> addBilling());
+        paid.addActionListener(e -> markAsPaid());
+        receipt.addActionListener(e -> printReceipt());
+        clear.addActionListener(e -> clearFields());
 
         table.getSelectionModel().addListSelectionListener(e -> {
-            int row = table.getSelectedRow();
-            if (row != -1) {
-                txtReservationId.setText(String.valueOf(model.getValueAt(row, 1)));
-                txtGuestName.setText(String.valueOf(model.getValueAt(row, 2)));
-                txtRoom.setText(String.valueOf(model.getValueAt(row, 3)));
-                txtNights.setText(String.valueOf(model.getValueAt(row, 4)));
-                txtRate.setText(String.valueOf(model.getValueAt(row, 5)));
-                cmbPayment.setSelectedItem(String.valueOf(model.getValueAt(row, 7)));
-            }
+            if (!e.getValueIsAdjusting()) loadSelectedBilling();
         });
+
+        loadBillings();
     }
 
-    private void refreshTable() {
+    private void loadBillings() {
         model.setRowCount(0);
-        for (BillingRecords b : billingList) {
-            model.addRow(new Object[]{b.getBillingId(), b.getReservationId(), b.getGuestName(), b.getRoomNumber(), b.getTotalNights(), b.getRoomRate(), b.getTotalAmount(), b.getPaymentMethod(), b.getPaymentStatus()});
+
+        String sql = "SELECT *, total_nights * room_rate AS total_amount FROM billing_records";
+
+        try (Connection con = TestConnection.getConnection();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+
+            while (rs.next()) {
+                model.addRow(new Object[]{
+                    rs.getString("billing_id"),
+                    rs.getString("reservation_id"),
+                    rs.getString("guest_name"),
+                    rs.getString("room_number"),
+                    rs.getInt("total_nights"),
+                    rs.getDouble("room_rate"),
+                    rs.getDouble("total_amount"),
+                    rs.getString("payment_method"),
+                    rs.getString("payment_status")
+                });
+            }
+
+        } catch (SQLException e) {
+            showError(e.getMessage());
         }
+    }
+
+    private void addBilling() {
+        try {
+            String billingID = txtBillingID.getText().trim();
+            String reservationID = txtReservationID.getText().trim();
+            String guestName = txtGuestName.getText().trim();
+            String room = txtRoom.getText().trim();
+            int nights = Integer.parseInt(txtNights.getText().trim());
+            double rate = Double.parseDouble(txtRate.getText().trim());
+
+            if (billingID.isEmpty() || reservationID.isEmpty()
+                    || guestName.isEmpty() || room.isEmpty()
+                    || nights <= 0 || rate <= 0) {
+                showError("Please enter valid billing information.");
+                return;
+            }
+
+            String sql = "INSERT INTO billing_records " +
+                "(billing_id, reservation_id, guest_name, room_number, " +
+                "total_nights, room_rate, payment_method, payment_status) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, 'UNPAID')";
+
+            try (Connection con = TestConnection.getConnection();
+                 PreparedStatement ps = con.prepareStatement(sql)) {
+
+                ps.setString(1, billingID);
+                ps.setString(2, reservationID);
+                ps.setString(3, guestName);
+                ps.setString(4, room);
+                ps.setInt(5, nights);
+                ps.setDouble(6, rate);
+                ps.setString(7, cmbPayment.getSelectedItem().toString());
+
+                ps.executeUpdate();
+            }
+
+            loadBillings();
+            clearFields();
+            JOptionPane.showMessageDialog(this, "Billing added successfully.");
+
+        } catch (NumberFormatException e) {
+            showError("Enter valid numbers for nights and rate.");
+        } catch (SQLException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    private void markAsPaid() {
+        int row = table.getSelectedRow();
+
+        if (row < 0) {
+            showError("Select a billing record first.");
+            return;
+        }
+
+        String id = model.getValueAt(row, 0).toString();
+
+        try (Connection con = TestConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(
+                 "UPDATE billing_records SET payment_status='PAID' WHERE billing_id=?"
+             )) {
+
+            ps.setString(1, id);
+            ps.executeUpdate();
+
+            loadBillings();
+            JOptionPane.showMessageDialog(this, "Billing marked as PAID.");
+
+        } catch (SQLException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    private void printReceipt() {
+        int row = table.getSelectedRow();
+
+        if (row < 0) {
+            showError("Select a billing record first.");
+            return;
+        }
+
+        String receipt = """
+                ========== HOTEL RECEIPT ==========
+                Billing ID: %s
+                Reservation ID: %s
+                Guest: %s
+                Room: %s
+                Nights: %s
+                Rate: %s
+                Total: %s
+                Payment: %s
+                Status: %s
+                ===================================""".formatted(
+                model.getValueAt(row, 0),
+                model.getValueAt(row, 1),
+                model.getValueAt(row, 2),
+                model.getValueAt(row, 3),
+                model.getValueAt(row, 4),
+                model.getValueAt(row, 5),
+                model.getValueAt(row, 6),
+                model.getValueAt(row, 7),
+                model.getValueAt(row, 8)
+        );
+
+        JTextArea area = new JTextArea(receipt);
+        area.setEditable(false);
+        JOptionPane.showMessageDialog(this, new JScrollPane(area), "Receipt",
+            JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void loadSelectedBilling() {
+        int row = table.getSelectedRow();
+
+        if (row >= 0) {
+            txtBillingID.setText(model.getValueAt(row, 0).toString());
+            txtReservationID.setText(model.getValueAt(row, 1).toString());
+            txtGuestName.setText(model.getValueAt(row, 2).toString());
+            txtRoom.setText(model.getValueAt(row, 3).toString());
+            txtNights.setText(model.getValueAt(row, 4).toString());
+            txtRate.setText(model.getValueAt(row, 5).toString());
+            cmbPayment.setSelectedItem(model.getValueAt(row, 7).toString());
+        }
+    }
+
+    private void clearFields() {
+        txtBillingID.setText("");
+        txtReservationID.setText("");
+        txtGuestName.setText("");
+        txtRoom.setText("");
+        txtNights.setText("");
+        txtRate.setText("");
+        table.clearSelection();
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new BillingRecordsGUI().setVisible(true));
-    }
-}
-
-// BILLINGRECORDS - SA UBOS NA! DILI NA UNA!
-class BillingRecords {
-    private String billingId;
-    private String reservationId;
-    private String guestName;
-    private String roomNumber;
-    private int totalNights;
-    private double roomRate;
-    private String paymentMethod;
-    private String paymentStatus;
-
-    public BillingRecords(String billingId, String reservationId, String guestName, String roomNumber, int totalNights, double roomRate, String paymentMethod) {
-        this.billingId = billingId;
-        this.reservationId = reservationId;
-        this.guestName = guestName;
-        this.roomNumber = roomNumber;
-        this.totalNights = totalNights;
-        this.roomRate = roomRate;
-        this.paymentMethod = paymentMethod;
-        this.paymentStatus = "UNPAID";
-    }
-
-    public String getBillingId() { return billingId; }
-    public String getReservationId() { return reservationId; }
-    public String getGuestName() { return guestName; }
-    public String getRoomNumber() { return roomNumber; }
-    public int getTotalNights() { return totalNights; }
-    public double getRoomRate() { return roomRate; }
-    public String getPaymentMethod() { return paymentMethod; }
-    public String getPaymentStatus() { return paymentStatus; }
-    public double getTotalAmount() { return totalNights * roomRate; }
-    public void markAsPaid() { paymentStatus = "PAID"; }
-    public String getReceipt() {
-        return "===== HOTEL RECEIPT =====\n" +
-               "Billing ID: " + billingId + "\n" +
-               "Reservation ID: " + reservationId + "\n" +
-               "Guest: " + guestName + "\n" +
-               "Room: " + roomNumber + "\n" +
-               "Nights: " + totalNights + "\n" +
-               "Rate: " + roomRate + "\n" +
-               "Total: " + getTotalAmount() + "\n" +
-               "Payment: " + paymentMethod + "\n" +
-               "Status: " + paymentStatus + "\n" +
-               "========================";
     }
 }

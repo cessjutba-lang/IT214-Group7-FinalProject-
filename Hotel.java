@@ -1,63 +1,51 @@
-
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class Hotel extends JFrame {
 
-    private JTextField nameField, contactField, roomField;
-    private JComboBox<String> roomTypeBox;
-    private JTable guestTable;
-    private DefaultTableModel tableModel;
+    private final JTextField nameField;
+    private final JTextField contactField;
+    private final JTextField roomField;
+    private final JComboBox<String> roomTypeBox;
+    private final JTable guestTable;
+    private final DefaultTableModel tableModel;
 
-    private ArrayList<Guest> guests = new ArrayList<>();
+    private final ArrayList<Guest> guests = new ArrayList<>();
 
     private final int[] roomNumbers = {101, 102, 103, 104, 105};
     private final String[] roomTypes = {
         "Single", "Double", "Deluxe", "Suite", "Family"
     };
-
     private final double[] roomRates = {
-        1000, 1500, 2500, 4000, 3000
+        1000.0, 1500.0, 2500.0, 4000.0, 3000.0
     };
 
     public Hotel() {
-
         setTitle("Hotel Check-In and Check-Out System");
         setSize(1000, 650);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
-        mainPanel.setBorder(
-            BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        );
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        JLabel title = new JLabel(
-            "HOTEL MANAGEMENT SYSTEM",
-            SwingConstants.CENTER
-        );
-
+        JLabel title = new JLabel("HOTEL MANAGEMENT SYSTEM", SwingConstants.CENTER);
         title.setFont(new Font("Arial", Font.BOLD, 25));
         title.setForeground(new Color(35, 55, 80));
-
         mainPanel.add(title, BorderLayout.NORTH);
 
         // Guest Information Panel
         JPanel formPanel = new JPanel(new GridLayout(5, 2, 10, 10));
-        formPanel.setBorder(
-            BorderFactory.createTitledBorder("Guest Information")
-        );
+        formPanel.setBorder(BorderFactory.createTitledBorder("Guest Information"));
 
         nameField = new JTextField();
         contactField = new JTextField();
         roomField = new JTextField();
-
         roomField.setEditable(false);
-
         roomTypeBox = new JComboBox<>(roomTypes);
 
         formPanel.add(new JLabel("Guest Name:"));
@@ -75,16 +63,15 @@ public class Hotel extends JFrame {
         JButton roomButton = new JButton("Assign Room");
         formPanel.add(roomButton);
         formPanel.add(new JLabel(""));
-
         roomButton.addActionListener(e -> assignRoom());
 
         // Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout());
 
-        JButton checkInButton = new JButton("CHECK IN");
-        JButton checkOutButton = new JButton("CHECK OUT");
-        JButton clearButton = new JButton("CLEAR");
-        JButton exitButton = new JButton("EXIT");
+        JButton checkInButton = new ButtonWithLabel("CHECK IN").button;
+        JButton checkOutButton = new ButtonWithLabel("CHECK OUT").button;
+        JButton clearButton = new ButtonWithLabel("CLEAR").button;
+        JButton exitButton = new ButtonWithLabel("EXIT").button;
 
         buttonPanel.add(checkInButton);
         buttonPanel.add(checkOutButton);
@@ -109,6 +96,7 @@ public class Hotel extends JFrame {
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
+            @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
@@ -118,79 +106,70 @@ public class Hotel extends JFrame {
         JScrollPane scrollPane = new JScrollPane(guestTable);
 
         JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
-
         centerPanel.add(formPanel, BorderLayout.NORTH);
         centerPanel.add(buttonPanel, BorderLayout.CENTER);
         centerPanel.add(scrollPane, BorderLayout.SOUTH);
 
         mainPanel.add(centerPanel, BorderLayout.CENTER);
-
         add(mainPanel);
+    }
+
+    private static class ButtonWithLabel {
+        final JButton button;
+
+        ButtonWithLabel(String text) {
+            this.button = new JButton(text);
+        }
     }
 
     // Assign Available Room
     private void assignRoom() {
-
         int selectedType = roomTypeBox.getSelectedIndex();
 
         for (int i = 0; i < roomNumbers.length; i++) {
-
             if (i == selectedType) {
-
                 boolean occupied = false;
 
                 for (Guest guest : guests) {
-
                     if (guest.roomNumber == roomNumbers[i]
-                            && guest.status.equals("Checked In")) {
+                            && "Checked In".equals(guest.status)) {
                         occupied = true;
                         break;
                     }
                 }
 
                 if (!occupied) {
-                    roomField.setText(
-                        String.valueOf(roomNumbers[i])
-                    );
+                    roomField.setText(String.valueOf(roomNumbers[i]));
                     return;
                 }
             }
         }
 
-        JOptionPane.showMessageDialog(
-            this,
-            "No available room for this room type!"
-        );
+        JOptionPane.showMessageDialog(this, "No available room for this room type!");
     }
 
     // Check-In Function
     private void checkIn() {
-
         String name = nameField.getText().trim();
         String contact = contactField.getText().trim();
-        String roomText = roomField.getText();
+        String roomText = roomField.getText().trim();
 
-        if (name.isEmpty() || contact.isEmpty()
-                || roomText.isEmpty()) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Please complete all guest information!"
-            );
+        if (name.isEmpty() || contact.isEmpty() || roomText.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please complete all guest information!");
             return;
         }
 
-        int room = Integer.parseInt(roomText);
+        int room;
+        try {
+            room = Integer.parseInt(roomText);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Invalid room number!");
+            return;
+        }
 
         for (Guest guest : guests) {
-
-            if (guest.roomNumber == room
-                    && guest.status.equals("Checked In")) {
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Room is already occupied!"
-                );
+            if (guest.roomNumber == room && "Checked In".equals(guest.status)) {
+                JOptionPane.showMessageDialog(this, "Room is already occupied!");
                 return;
             }
         }
@@ -219,45 +198,28 @@ public class Hotel extends JFrame {
             guest.status
         });
 
-        JOptionPane.showMessageDialog(
-            this,
-            "Guest successfully checked in!"
-        );
-
+        JOptionPane.showMessageDialog(this, "Guest successfully checked in!");
         clearFields();
     }
 
     // Check-Out Function
     private void checkOut() {
-
         int selectedRow = guestTable.getSelectedRow();
 
         if (selectedRow == -1) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Please select a guest from the table!"
-            );
+            JOptionPane.showMessageDialog(this, "Please select a guest from the table!");
             return;
         }
 
         Guest guest = guests.get(selectedRow);
 
-        if (guest.status.equals("Checked Out")) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Guest has already checked out!"
-            );
+        if ("Checked Out".equals(guest.status)) {
+            JOptionPane.showMessageDialog(this, "Guest has already checked out!");
             return;
         }
 
         LocalDate checkOutDate = LocalDate.now();
-
-        long days = ChronoUnit.DAYS.between(
-            guest.checkInDate,
-            checkOutDate
-        );
+        long days = ChronoUnit.DAYS.between(guest.checkInDate, checkOutDate);
 
         // Minimum one-day charge
         if (days < 1) {
@@ -265,36 +227,33 @@ public class Hotel extends JFrame {
         }
 
         double totalBill = days * guest.roomRate;
-
         guest.status = "Checked Out";
 
-        tableModel.setValueAt(
-            checkOutDate, selectedRow, 5
+        tableModel.setValueAt(checkOutDate, selectedRow, 5);
+        tableModel.setValueAt(String.format("PHP %.2f", totalBill), selectedRow, 6);
+        tableModel.setValueAt(guest.status, selectedRow, 7);
+
+        String message = """
+                CHECK-OUT SUCCESSFUL!
+
+                Guest: %s
+                Room: %d
+                Days Stayed: %d
+                Room Rate: PHP %.2f
+                Total Bill: PHP %.2f
+                """.formatted(
+                guest.name,
+                guest.roomNumber,
+                days,
+                guest.roomRate,
+                totalBill
         );
 
-        tableModel.setValueAt(
-            String.format("PHP %.2f", totalBill),
-            selectedRow, 6
-        );
-
-        tableModel.setValueAt(
-            guest.status, selectedRow, 7
-        );
-
-        JOptionPane.showMessageDialog(
-            this,
-            "CHECK-OUT SUCCESSFUL!\n\n" +
-            "Guest: " + guest.name +
-            "\nRoom: " + guest.roomNumber +
-            "\nDays Stayed: " + days +
-            "\nRoom Rate: PHP " + guest.roomRate +
-            "\nTotal Bill: PHP " + totalBill
-        );
+        JOptionPane.showMessageDialog(this, message);
     }
 
     // Clear Input Fields
     private void clearFields() {
-
         nameField.setText("");
         contactField.setText("");
         roomField.setText("");
@@ -303,13 +262,12 @@ public class Hotel extends JFrame {
 
     // Guest Class
     static class Guest {
-
-        String name;
-        String contact;
-        int roomNumber;
-        String roomType;
-        double roomRate;
-        LocalDate checkInDate;
+        final String name;
+        final String contact;
+        final int roomNumber;
+        final String roomType;
+        final double roomRate;
+        final LocalDate checkInDate;
         String status;
 
         Guest(
@@ -320,7 +278,6 @@ public class Hotel extends JFrame {
             double roomRate,
             LocalDate checkInDate
         ) {
-
             this.name = name;
             this.contact = contact;
             this.roomNumber = roomNumber;
@@ -332,9 +289,6 @@ public class Hotel extends JFrame {
     }
 
     public static void main(String[] args) {
-
-        SwingUtilities.invokeLater(() -> {
-            new Hotel().setVisible(true);
-        });
+        SwingUtilities.invokeLater(() -> new Hotel().setVisible(true));
     }
 }
